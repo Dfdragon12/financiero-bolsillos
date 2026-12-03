@@ -309,7 +309,7 @@ tr:last-child td{border-bottom:0}
     <div class="card">
       <h2>Pagar tarjeta</h2>
       <div class="f"><label>Monto</label><input id="tcm" type="text" inputmode="numeric" placeholder="$0"></div>
-      <div class="f"><label>Desde</label><select id="tcs"><option value="B1">Bolsillo 1</option><option value="B2">Bolsillo 2</option></select></div>
+      <div class="f"><label>Desde</label><select id="tcs"><option value="B1">Bolsillo 1</option><option value="B2">Bolsillo 2</option><option value="B3">Bolsillo 3</option></select></div>
       <button class="wide" onclick="pagarTCTotal()">Pagar el total (repartido)</button>
       <button class="ghost wide sm" style="margin-top:9px" onclick="pagarTC()">Pago parcial desde un solo bolsillo</button>
     </div>
@@ -579,7 +579,7 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <script>
-const VERSION='2026.11.17';   // súbela cada vez que edites el archivo
+const VERSION='2026.12.02';   // súbela cada vez que edites el archivo
 const KEY='bolsillos_m2';
 const ING={B1:727041,B2:436225,B3:290086};
 const CATS=[
@@ -1618,7 +1618,7 @@ function pagarTCTotal(){
   if(R.B2>0)partes.push(['B2',R.B2]);
   if(R.resto>0)partes.push([document.getElementById('tcs').value||'B1',R.resto]);
   if(!partes.length){document.getElementById('tcm').value=fmt(S.tc.saldo);pagarTC();return}
-  const suma={B1:0,B2:0};partes.forEach(([s,v])=>suma[s]+=v);
+  const suma={B1:0,B2:0,B3:0};partes.forEach(([s,v])=>suma[s]+=v);
   const rojo=Object.keys(suma).filter(k=>suma[k]>0&&S.saldos[k]-suma[k]<0);
   const txt=partes.map(p=>`${fmt(p[1])} de Bolsillo ${p[0].slice(1)}`).join('\n');
   const aviso=rojo.length
@@ -1866,7 +1866,7 @@ function fusionar(avisar){
       /* ingresos y reintegros no están en CATS: sin esto llegaban como "Compras" */
       const cat=tipo==='ingreso'?(m.cat==='Reintegro'?'Reintegro':'Ingreso')
                :(cinfo(m.cat)[0]===m.cat?m.cat:'Compras');
-      const src=['B1','B2','TC'].indexOf(m.src)>=0?m.src:'B1';
+      const src=['B1','B2','B3','TC'].indexOf(m.src)>=0?m.src:'B1';
       if(tipo==='ingreso')S.saldos[src]+=v;
       else if(tipo==='pagoTC'){S.saldos[src]-=v;S.tc.saldo=Math.max(0,S.tc.saldo-v)}
       else if(src==='TC')S.tc.saldo+=v;
